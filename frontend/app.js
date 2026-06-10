@@ -46,17 +46,23 @@ function switchTab(tabId) {
     const titles = {
         pos: 'Cashier (POS)',
         inventory: 'Inventory Manager',
-        history: 'Sales Logs'
+        history: 'Sales Logs',
+        revenue: 'Revenue Report'
     };
     document.getElementById('page-title').textContent = titles[tabId];
 
     // Fetch fresh data for that view
     if (tabId === 'pos') {
-        fetchPOSProducts();
-    } else if (tabId === 'inventory') {
+    fetchPOSProducts();
+    }
+    else if (tabId === 'inventory') {
         loadInventory();
-    } else if (tabId === 'history') {
+    }
+    else if (tabId === 'history') {
         loadHistory();
+    }
+    else if (tabId === 'revenue') {
+        loadRevenue();
     }
 }
 
@@ -565,6 +571,34 @@ function renderHistory(transactions) {
     `;
         container.appendChild(card);
     });
+}
+
+// ==========================================
+// REVENUE REPORT
+// ==========================================
+
+async function loadRevenue() {
+
+    try {
+
+        const res = await fetch(`${API_BASE}/revenue`);
+
+        if (!res.ok) {
+            throw new Error('Failed to load revenue');
+        }
+
+        const data = await res.json();
+
+        document.getElementById('revenue-date').textContent =
+            data.date;
+
+        document.getElementById('revenue-total').textContent =
+            `Rp ${data.revenue.toLocaleString('id-ID')}`;
+
+    }
+    catch (err) {
+        showToast(err.message, 'error');
+    }
 }
 
 // ==========================================

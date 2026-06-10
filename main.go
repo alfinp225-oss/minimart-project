@@ -186,12 +186,13 @@ func UpdateProductByID(id int, name, category string, price, stock int) bool {
 
 func DeleteProductByID(id int) bool {
 	idx := -1
-	for i := 0; i < ProductCount; i++ {
+
+	for i := 0; i < ProductCount && idx == -1; i++ {
 		if Products[i].ID == id {
 			idx = i
-			break
 		}
 	}
+
 	if idx != -1 {
 		for i := idx; i < ProductCount-1; i++ {
 			Products[i] = Products[i+1]
@@ -199,6 +200,7 @@ func DeleteProductByID(id int) bool {
 		ProductCount--
 		return true
 	}
+
 	return false
 }
 
@@ -251,6 +253,19 @@ func serializeTransactions(arr [MAX_TRANSACTIONS]Transaction, count int) string 
 	}
 	jsonStr += "]"
 	return jsonStr
+}
+
+func GetTodayRevenue() int {
+	total := 0
+	today := time.Now().Format("2006-01-02")
+
+	for i := 0; i < TransactionCount; i++ {
+		if strings.HasPrefix(Transactions[i].Date, today) {
+			total += Transactions[i].Total
+		}
+	}
+
+	return total
 }
 
 // ==========================================
@@ -542,11 +557,26 @@ func handleTransactions(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusMethodNotAllowed)
 }
 
+func handleRevenue(w http.ResponseWriter, r *http.Request) {
+    w.Header().Set("Content-Type", "application/json")
+
+    revenue := GetTodayRevenue()
+
+    w.Write([]byte(
+        fmt.Sprintf(
+            `{"date":"%s","revenue":%d}`,
+            time.Now().Format("2006-01-02"),
+            revenue,
+        ),
+    ))
+}
+
 func main() {
 	http.Handle("/", http.FileServer(http.Dir("./frontend")))
 
 	http.HandleFunc("/api/products", handleProducts)
 	http.HandleFunc("/api/transactions", handleTransactions)
+	http.HandleFunc("/api/revenue", handleRevenue)
 
 	fmt.Println("Server running on http://localhost:8080")
 	err := http.ListenAndServe(":8080", nil)

@@ -1,6 +1,9 @@
 package main
 
-import "strings"
+import (
+	"strings" 
+	"time"
+)
 
 // MAX_PRODUCTS defines the static limit of products that can be stored.
 const MAX_PRODUCTS = 100
@@ -290,4 +293,19 @@ func SelectionSortTransactionsByTotal(ascending bool) [MAX_TRANSACTIONS]Transact
 		i++
 	}
 	return sorted
+}
+
+// GetTodayRevenue menghitung total omzet dari seluruh transaksi.
+// Karena saat ini transaksi belum difilter berdasarkan tanggal,
+// semua transaksi dijumlahkan sebagai omzet.
+func GetTodayRevenue() int {
+	var total = 0
+	var i = 0
+
+	for i < TransactionCount {
+		total += Transactions[i].Total
+		i++
+	}
+
+	return total
 }

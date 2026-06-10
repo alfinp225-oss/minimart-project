@@ -35,6 +35,10 @@
                     <i data-lucide="receipt"></i>
                     <span>Sales Logs</span>
                 </button>
+                <button class="nav-item" id="btn-revenue" onclick="switchTab('revenue')">
+                    <i data-lucide="chart-column"></i>
+                    <span>Revenue Report</span>
+                </button>
             </nav>
             <div class="sidebar-footer">
                 <span class="user-role"><i data-lucide="user"></i> Cashier Admin</span>
@@ -181,6 +185,20 @@
                     <!-- Dynamically populated cards of past sales -->
                 </div>
             </section>
+
+            <!-- VIEW 4: REVENUE REPORT -->
+            <section id="view-revenue" class="view-section">
+                <div class="revenue-container">
+                    <div class="revenue-card">
+                        <h3>Today's Revenue</h3>
+                        <div class="revenue-date" id="revenue-date">
+                        </div>
+                        <div class="revenue-amount" id="revenue-total">
+                        </div>
+                    </div>
+                </div>
+
+</section>
         </main>
     </div>
 

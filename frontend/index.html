@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Minimart - Point of Sale & Inventory</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons (CSS-only injection or via script) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i data-lucide="store" class="logo-icon"></i>
+                <h2>SmartMinimart</h2>
+            </div>
+            <nav class="nav-menu">
+                <button class="nav-item active" id="btn-pos" onclick="switchTab('pos')">
+                    <i data-lucide="shopping-cart"></i>
+                    <span>Cashier (POS)</span>
+                </button>
+                <button class="nav-item" id="btn-inventory" onclick="switchTab('inventory')">
+                    <i data-lucide="package"></i>
+                    <span>Inventory Manager</span>
+                </button>
+                <button class="nav-item" id="btn-history" onclick="switchTab('history')">
+                    <i data-lucide="receipt"></i>
+                    <span>Sales Logs</span>
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <span class="user-role"><i data-lucide="user"></i> Cashier Admin</span>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top header bar -->
+            <header class="top-bar">
+                <h1 id="page-title">Cashier (POS)</h1>
+                <div class="system-time" id="system-time">-- : -- : --</div>
+            </header>
+
+            <!-- VIEW 1: POINT OF SALE -->
+            <section id="view-pos" class="view-section active">
+                <div class="pos-grid">
+                    <!-- Products Catalog -->
+                    <div class="pos-catalog">
+                        <div class="catalog-header">
+                            <div class="search-box">
+                                <i data-lucide="search"></i>
+                                <input type="text" id="pos-search" placeholder="Search product by name..."
+                                    oninput="filterPOSProducts()">
+                            </div>
+                            <div class="category-filters" id="pos-category-filters">
+                                <!-- Dynamic category tags -->
+                            </div>
+                        </div>
+                        <div class="products-grid" id="pos-products-list">
+                            <!-- Dynamically populated cards -->
+                        </div>
+                    </div>
+
+                    <!-- Checkout Cart -->
+                    <div class="pos-cart-panel">
+                        <div class="cart-header">
+                            <h3>Current Order</h3>
+                            <button class="btn-clear-cart" onclick="clearCart()">Clear All</button>
+                        </div>
+                        <div class="cart-items" id="cart-items-list">
+                            <!-- Dynamically populated list -->
+                            <div class="empty-cart-state">
+                                <i data-lucide="shopping-bag"></i>
+                                <p>Your shopping cart is empty</p>
+                            </div>
+                        </div>
+                        <div class="cart-summary">
+                            <div class="summary-row">
+                                <span>Subtotal</span>
+                                <span id="cart-subtotal">Rp 0</span>
+                            </div>
+                            <div class="summary-row total">
+                                <span>Total</span>
+                                <span id="cart-total">Rp 0</span>
+                            </div>
+                            <div class="payment-section">
+                                <label for="cash-tendered">Cash Received (Rp)</label>
+                                <input type="number" id="cash-tendered" placeholder="Enter cash amount"
+                                    oninput="calculateChange()">
+                                <div class="summary-row change">
+                                    <span>Change Due</span>
+                                    <span id="cash-change">Rp 0</span>
+                                </div>
+                            </div>
+                            <button class="btn-checkout" onclick="checkoutCart()">
+                                <i data-lucide="credit-card"></i> Process Payment
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 2: INVENTORY MANAGER -->
+            <section id="view-inventory" class="view-section">
+                <div class="inventory-controls">
+                    <!-- Search tools -->
+                    <div class="search-group">
+                        <select id="inventory-search-type">
+                            <option value="name">Sequential Search (Name)</option>
+                            <option value="id">Binary Search (ID)</option>
+                        </select>
+                        <input type="text" id="inventory-search-query" placeholder="Enter query...">
+                        <button class="btn-primary" onclick="searchInventory()">
+                            <i data-lucide="search"></i> Search
+                        </button>
+                        <button class="btn-secondary" onclick="resetInventoryView()">
+                            <i data-lucide="rotate-ccw"></i> Reset
+                        </button>
+                    </div>
+
+                    <!-- Sort and Add tools -->
+                    <div class="action-group">
+                        <div class="sort-controls">
+                            <label>Sort By:</label>
+                            <select id="inventory-sort-by" onchange="loadInventory()">
+                                <option value="id_asc">ID (Ascending)</option>
+                                <option value="price_asc">Price: Selection Sort (Ascending)</option>
+                                <option value="price_desc">Price: Selection Sort (Descending)</option>
+                                <option value="stock_asc">Stock: Insertion Sort (Ascending)</option>
+                                <option value="stock_desc">Stock: Insertion Sort (Descending)</option>
+                            </select>
+                        </div>
+                        <button class="btn-success" onclick="openAddModal()">
+                            <i data-lucide="plus"></i> Add Product
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Inventory Table -->
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Product Name</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Stock Level</th>
+                                <th class="text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventory-table-body">
+                            <!-- Dynamically populated rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- VIEW 3: TRANSACTION LOGS -->
+            <section id="view-history" class="view-section">
+                <div class="history-controls">
+                    <div class="sort-controls">
+                        <label>Sort Sales By:</label>
+                        <select id="history-sort-by" onchange="loadHistory()">
+                            <option value="date_desc">Recent Sales (Chronological)</option>
+                            <option value="total_asc">Total Amount: Selection Sort (Ascending)</option>
+                            <option value="total_desc">Total Amount: Selection Sort (Descending)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="history-grid" id="history-list">
+                    <!-- Dynamically populated cards of past sales -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- PRODUCT ADD/EDIT MODAL -->
+    <div class="modal" id="product-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Add New Product</h3>
+                <button class="btn-close" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="product-form" onsubmit="saveProduct(event)">
+                <input type="hidden" id="product-form-id">
+                <div class="form-group">
+                    <label for="product-name">Product Name *</label>
+                    <input type="text" id="product-name" required placeholder="e.g. Indomie Goreng">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="product-category">Category</label>
+                        <select id="product-category">
+                            <option value="Food">Food</option>
+                            <option value="Beverage">Beverage</option>
+                            <option value="Personal Care">Personal Care</option>
+                            <option value="Household">Household</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="product-price">Price (Rp) *</label>
+                        <input type="number" id="product-price" required min="1" placeholder="e.g. 3500">
+                    </div>
+                    <div class="form-group">
+                        <label for="product-stock">Initial Stock *</label>
+                        <input type="number" id="product-stock" required min="0" placeholder="e.g. 50">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn-primary" id="btn-save-product">Save Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
